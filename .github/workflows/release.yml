@@ -1,0 +1,27 @@
+name: Publish release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f buds-companion.apk ]; then
+            echo "No APK on this tag."
+            exit 1
+          fi
+          gh release create "${GITHUB_REF_NAME}" buds-companion.apk \
+            --title "Buds Companion ${GITHUB_REF_NAME}" \
+            --notes "Signed Buds Companion release. Source and signing key stay private." \
+            || gh release upload "${GITHUB_REF_NAME}" buds-companion.apk --clobber
